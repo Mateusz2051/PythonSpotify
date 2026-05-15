@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radiowęzeł Spotify</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --spotify-green: #1DB954;
+            --bg-base: #121212;
+            --bg-elevated: #181818;
+            --bg-highlight: #282828;
+            --text-base: #FFFFFF;
+            --text-subdued: #a7a7a7;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-base);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ——— Top Navigation ——— */
+        nav {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--spotify-green);
+        }
+
+        .server-time {
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: var(--glass-bg);
+            padding: 5px 15px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+        }
+
+        /* ——— Main Grid ——— */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1000px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ——— Now Playing Card ——— */
+        .playing-card {
+            background: linear-gradient(145deg, var(--bg-elevated), #0a0a0a);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .playing-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at top left, rgba(29, 185, 84, 0.1), transparent 70%);
+            pointer-events: none;
+        }
+
+        .album-art {
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            margin: 0 auto 30px;
+            display: block;
+            transition: transform 0.3s;
+        }
+
+        .album-art:hover { transform: scale(1.02); }
+
+        .song-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 0 10px 0;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+
+        .is-playing-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(29, 185, 84, 0.2);
+            color: var(--spotify-green);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: var(--spotify-green);
+            border-radius: 50%;
+            animation: pulse-animation 1.5s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0 rgba(29, 185, 84, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(29, 185, 84, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(29, 185, 84, 0); }
+        }
+
+        .placeholder-image {
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            background: var(--bg-highlight);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-subdued);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            margin: 0 auto 30px;
+            font-size: 1.2rem;
+        }
+
+        /* ——— Info Banners ——— */
+        .info-banners {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .banner {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .banner:hover { border-color: var(--spotify-green); }
+
+        .banner h4 {
+            color: var(--text-subdued);
+            margin: 0 0 10px 0;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .banner .time {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--spotify-green);
+        }
+
+        /* ——— Right Panel ——— */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* ——— Schedule Table ——— */
+        .section-card {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .section-card h3 {
+            font-size: 1.4rem;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table-wrapper {
+            background: var(--bg-base);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            background: var(--bg-highlight);
+            color: var(--text-subdued);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        tr { transition: background 0.2s; }
+
+        tr:hover { background: var(--glass-bg); }
+
+        .active-row {
+            background: rgba(29, 185, 84, 0.1) !important;
+            border-left: 4px solid var(--spotify-green);
+        }
+
+        .active-row td {
+            color: var(--spotify-green);
+            font-weight: 600;
+        }
+
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            background-color: var(--text-subdued);
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .active-row .status-dot {
+            background-color: var(--spotify-green);
+            box-shadow: 0 0 8px var(--spotify-green);
+        }
+
+        /* ——— Queue Section ——— */
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            background: var(--bg-base);
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .queue-item:hover {
+            background: var(--bg-highlight);
+            border-color: var(--spotify-green);
+        }
+
+        .queue-num {
+            color: var(--text-subdued);
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .queue-cover {
+            width: 44px;
+            height: 44px;
+            border-radius: 4px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .queue-cover-placeholder {
+            width: 44px;
+            height: 44px;
+            border-radius: 4px;
+            background: var(--bg-highlight);
+            flex-shrink: 0;
+        }
+
+        .queue-info {
+            overflow: hidden;
+        }
+
+        .queue-info .q-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .queue-info .q-artist {
+            color: var(--text-subdued);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .queue-empty {
+            color: var(--text-subdued);
+            padding: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h2>📻 Szkolny Radiowęzeł Spotify</h2>
+        <div class="server-time">Zegar Serwera: <span id="clock">--:--:--</span></div>
+    </nav>
+
+    <div class="main-grid">
+        <!-- LEFT: Now Playing -->
+        <div>
+            <div class="playing-card">
+                <div class="is-playing-badge" id="playingStatusBadge">
+                    <div class="pulse"></div>
+                    <span id="playingStatusText">Odświeżanie strumienia...</span>
+                </div>
+
+                <img id="albumCover" src="" class="album-art" style="display: none;" alt="Album Cover">
+                <div id="noCover" class="placeholder-image">Brak okładki</div>
+
+                <h1 class="song-title" id="songTitle">Ładowanie połączenia...</h1>
+            </div>
+
+            <div class="info-banners">
+                <div class="banner">
+                    <h4>Następna Przerwa</h4>
+                    <div class="time" id="nextBreak">--:--:--</div>
+                </div>
+                <div class="banner">
+                    <h4>Następna Lekcja</h4>
+                    <div class="time" id="nextLesson">--:--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Schedule + Queue -->
+        <div class="right-panel">
+            <!-- Harmonogram -->
+            <div class="section-card">
+                <h3>🗓️ Harmonogram Przerw</h3>
+                <div class="table-wrapper">
+                    <table id="scheduleTable">
+                        <thead>
+                            <tr>
+                                <th>Status</th>
+                                <th>Przerwa od</th>
+                                <th>Lekcja od</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Kolejka Utworów -->
+            <div class="section-card">
+                <h3>🎶 Kolejka Utworów</h3>
+                <div class="queue-list" id="queueList">
+                    <div class="queue-empty">Oczekuję na połączenie ze Spotify...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                // 1. Zegar & Bannery tekstowe
+                document.getElementById('clock').innerText = data.current_time;
+                document.getElementById('nextBreak').innerText = data.nastepna_przerwa;
+                document.getElementById('nextLesson').innerText = data.nastepna_lekcja;
+
+                // 2. Utwór & Okładka
+                document.getElementById('songTitle').innerText = data.aktualnie_leci;
+
+                const coverImg = document.getElementById('albumCover');
+                const noCover = document.getElementById('noCover');
+
+                if (data.okladka && data.okladka !== "") {
+                    coverImg.src = data.okladka;
+                    coverImg.style.display = "block";
+                    noCover.style.display = "none";
+                } else {
+                    coverImg.style.display = "none";
+                    noCover.style.display = "flex";
+                }
+
+                // 3. Badge statusu
+                const badgeText = document.getElementById('playingStatusText');
+                const badge = document.getElementById('playingStatusBadge');
+                const dot = badge.querySelector('.pulse');
+                if (data.czy_gra) {
+                    badgeText.innerText = "Trwa Przerwa — Muzyka Gra";
+                    badge.style.background = "rgba(29, 185, 84, 0.2)";
+                    badge.style.color = "var(--spotify-green)";
+                    dot.style.background = "var(--spotify-green)";
+                    dot.style.animationPlayState = "running";
+                } else {
+                    badgeText.innerText = "Trwa Lekcja — Zatrzymano";
+                    badge.style.background = "var(--bg-highlight)";
+                    badge.style.color = "var(--text-subdued)";
+                    dot.style.background = "var(--text-subdued)";
+                    dot.style.animationPlayState = "paused";
+                }
+
+                // 4. Tabela harmonogramu
+                const tbody = document.querySelector('#scheduleTable tbody');
+                let tableHtml = "";
+
+                for (let i = 0; i < data.harmonogram_przerwy.length; i++) {
+                    const przerwa = data.harmonogram_przerwy[i];
+                    const lekcja = (data.harmonogram_lekcje && i < data.harmonogram_lekcje.length)
+                        ? data.harmonogram_lekcje[i] : "--:--:--";
+
+                    const isActive = i === data.obecny_index;
+                    const isPast = i < data.obecny_index;
+
+                    tableHtml += `
+                        <tr class="${isActive ? 'active-row' : ''}" ${isPast ? 'style="opacity:0.3"' : ''}>
+                            <td style="text-align:center"><span class="status-dot"></span></td>
+                            <td>${przerwa}</td>
+                            <td>${lekcja}</td>
+                        </tr>`;
+                }
+                tbody.innerHTML = tableHtml;
+
+                // 5. Kolejka Utworów
+                const queueEl = document.getElementById('queueList');
+
+                if (data.kolejka && data.kolejka.length > 0) {
+                    let qHtml = "";
+                    data.kolejka.forEach((track, idx) => {
+                        const coverHtml = track.okladka
+                            ? `<img class="queue-cover" src="${track.okladka}" alt="cover">`
+                            : `<div class="queue-cover-placeholder"></div>`;
+                        qHtml += `
+                            <div class="queue-item">
+                                <span class="queue-num">${idx + 1}</span>
+                                ${coverHtml}
+                                <div class="queue-info">
+                                    <div class="q-title">${track.tytul}</div>
+                                    <div class="q-artist">${track.artysta}</div>
+                                </div>
+                            </div>`;
+                    });
+                    queueEl.innerHTML = qHtml;
+                } else {
+                    queueEl.innerHTML = '<div class="queue-empty">Brak utworów w kolejce</div>';
+                }
+
+            } catch (error) {
+                console.error("Błąd podczas odświeżania:", error);
+                document.getElementById('songTitle').innerText = "❌ Odłączono od serwera";
+            }
+        }
+
+        fetchStatus();
+        setInterval(fetchStatus, 1000);
+    </script>
+</body>
+</html>
