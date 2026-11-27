@@ -37,7 +37,7 @@ if not exist "venv\Scripts\activate.bat" (
 :: Aktywuj venv i zainstaluj zaleznosci
 echo [2/3] Instalowanie zaleznosci. Prosze czekac...
 call venv\Scripts\activate.bat
-call pip install -r requirements.txt
+call pip install -r ..\requirements.txt
 
 if %ERRORLEVEL% NEQ 0 (
     echo [BLAD] Nie udalo sie zainstalowac zaleznosci!
